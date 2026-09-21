@@ -76,3 +76,33 @@ With `public/index.html` and `public/site.css`, unmatched `GET /` and `GET /site
 Missing files return `404`; paths rejected by the handler's traversal checks return `403`. Currently the dispatcher passes the raw request target to static-file lookup, so query strings on static URLs are not stripped.
 
 See [ServerRequest](ServerRequest), [Response](Response), and [Exceptions](Exceptions).
+
+## Configuring trusted proxies
+
+If Razor runs behind a reverse proxy, configure the IP addresses or subnets of the proxies you trust. Call `configureProxy()` before starting the server:
+
+```java
+import java.util.List;
+
+RazorServer server = new RazorServer(3000);
+
+server.configureProxy(List.of(
+        "192.168.1.10/32",
+        "10.0.0.0/24",
+        "2001:db8::/64",
+        "::1/128"
+));
+
+server.start();
+```
+
+Each entry must use CIDR notation:
+
+| Example | Addresses trusted |
+| --- | --- |
+| `192.168.1.10/32` | One IPv4 address |
+| `10.0.0.0/24` | IPv4 addresses from `10.0.0.0` through `10.0.0.255` |
+| `2001:db8::/64` | An IPv6 subnet |
+| `::1/128` | The IPv6 loopback address |
+
+For a single address, append `/32` for IPv4 or `/128` for IPv6. Invalid configuration throws `ProxyConfigurationException` during setup. An empty list trusts no proxies.
