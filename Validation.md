@@ -22,30 +22,3 @@ public record UserBody(
 ```
 
 Annotations target fields. They also work on record components because Java propagates these field-targeted annotations to the backing fields. Validation includes inherited instance fields and skips static and synthetic fields. Nested objects are not recursively validated.
-
-## RequestValidator
-
-Package: `io.github.catcherpearce.razorserver.validation`
-
-```java
-new RequestValidator().validate(requestShape);
-```
-
-`public void validate(RequestShape requestShape)` returns normally when validation succeeds. It gathers constraint violations and throws `RequestValidationException` when any exist; `violations()` returns the messages as an immutable list.
-
-A null request shape, unsupported annotation/field combinations, non-finite numeric values, and invalid size bounds throw `IllegalArgumentException`. These are not ordinary constraint violations and currently become `500` if encountered during request handling. Bounds/type checks for the optional constraints occur only for non-null values.
-
-## RequestDeserializer
-
-Package: `io.github.catcherpearce.razorserver.validation`
-
-The public helper can also be called directly:
-
-```java
-RequestShape deserialize(String body, String contentType,
-                         Class<? extends RequestShape> requestShape)
-```
-
-Construct it with `new RequestDeserializer()`. It returns null when the shape class is null; otherwise it applies the JSON content-type check and deserializes with Jackson. It does not validate the result—call `RequestValidator.validate` separately when using this helper directly. Application routes normally get both steps automatically.
-
-See [Exceptions](Exceptions) for failure types.
